@@ -59,3 +59,26 @@ def test_selected_fit_reproduces_all_synthetic_test_losses():
                 assert np.mean((fit - target) ** 2) == pytest.approx(
                     float(record[field]), abs=1e-10
                 )
+
+
+def test_exploratory_comparisons_match_main_panel():
+    def key(row):
+        return row["scenario"], row["seed"], row["task"]
+
+    reference = {
+        key(row): float(row["target_mse"])
+        for row in records("scores.csv")
+        if row["method"] == "learned"
+    }
+    adaptive = records("sensitivity.csv")
+    isotropic = records("isotropic.csv")
+    assert len(reference) == len(adaptive) == len(isotropic) == 1087
+    seen = set()
+    for first, second in zip(adaptive, isotropic, strict=True):
+        assert key(first) == key(second)
+        seen.add(key(first))
+        assert float(first["learned_mse"]) == reference[key(first)]
+        assert float(first["simplex_mse"]) == float(second["l1_mse"])
+        assert 0 <= float(second["max_gap_per_entry"]) <= 1e-7
+        assert np.isfinite(float(second["l2_mse"]))
+    assert seen == reference.keys()

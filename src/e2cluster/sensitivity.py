@@ -16,13 +16,15 @@ from .training import DECAYS, STRENGTHS, Candidate, mse, risk, select
 from .vowel import load_vowel
 
 
-def simplex(train, validation):
+def simplex(train, validation, *, loss=None):
     """Return the current training incumbent after every six evaluations."""
+    if loss is None:
+        loss = risk
     evaluations = []
 
     def objective(theta):
         strength, decay = np.exp(theta)
-        value = risk(train, strength, decay)
+        value = loss(train, strength, decay)
         evaluations.append((value, strength, decay))
         return value
 
@@ -42,7 +44,7 @@ def simplex(train, validation):
     for step in range(6, 37, 6):
         _, strength, decay = min(evaluations[:step], key=lambda row: row[0])
         candidates.append(
-            Candidate(step, strength, decay, risk(validation, strength, decay))
+            Candidate(step, strength, decay, loss(validation, strength, decay))
         )
     return candidates
 
