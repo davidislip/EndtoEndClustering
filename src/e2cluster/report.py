@@ -9,6 +9,7 @@ import numpy as np
 from scipy.stats import t
 
 from .benchmark import write_csv
+from .figures import example_plot, paired_plot
 
 METHODS = {
     "learned": "Learned",
@@ -140,6 +141,9 @@ def report(directory):
             rows[row["scenario"]].append(row)
     scenarios = {scenario: units(panel) for scenario, panel in rows.items()}
     write_csv(directory / "summary.csv", summarize(scenarios))
+    paired_plot(scenarios, directory / "paired.png", interval)
+    if "original" in scenarios:
+        example_plot(directory)
     (directory / "README.md").write_text(
         tables(scenarios), encoding="utf8", newline="\n"
     )
