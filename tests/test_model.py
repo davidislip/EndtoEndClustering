@@ -33,6 +33,15 @@ def test_partial_fusion():
     assert_allclose(predict(x[:1], 1, 1), x[:1])
 
 
+def test_cut_tolerance_ignores_common_offset():
+    x = np.array([[0.0], [1.0]])
+    offset = 1e12
+    expected = predict(x, 0.1, 1)
+    assert_allclose(
+        predict(x + offset, 0.1, 1) - offset, expected, rtol=0, atol=np.spacing(offset)
+    )
+
+
 @pytest.mark.parametrize("seed", range(10))
 def test_local_jacobian_and_symmetries(seed):
     rng = np.random.default_rng(seed)
