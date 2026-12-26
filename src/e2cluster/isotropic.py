@@ -56,7 +56,7 @@ class Isotropic:
         self.x.value = x
         self.weights.value = strength * np.exp(-decay * pdist(x))
         for options in (
-            {"solver": "CLARABEL"},
+            {"solver": "CLARABEL", "max_threads": 1},
             {"solver": "SCS", "eps": 1e-9, "max_iters": 200000},
         ):
             try:
