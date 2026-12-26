@@ -37,8 +37,10 @@ def _fuse(values, weights):
         source = np.maximum(residual, 0)
         graph.add_grid_tedges(nodes, source, np.maximum(-residual, 0))
         flow = graph.maxflow()
-        # Empty and full cuts have zero gain up to summation roundoff.
-        if source.sum() - flow <= 1e-12 * max(1.0, np.abs(z).sum()):
+        # Scale by the centered demand so a large common offset cannot hide
+        # a genuine cut. A full cut may gain the residual summation error.
+        tolerance = 1e-12 * max(1.0, np.abs(residual).sum()) + abs(residual.sum())
+        if source.sum() - flow <= tolerance:
             fitted[rows] = level
             continue
 
