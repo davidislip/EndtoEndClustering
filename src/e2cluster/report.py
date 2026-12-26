@@ -76,7 +76,7 @@ def summarize(scenarios):
             ]:
                 if kind == "learned_minus" and method == "learned":
                     continue
-                for metric, values in zip(METRICS, results.T):
+                for metric, values in zip(METRICS, results.T, strict=False):
                     mean, se, lo, hi = interval(values)
                     summary.append(
                         {
